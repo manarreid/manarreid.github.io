@@ -5,7 +5,7 @@ description: "A bit about me and this blog."
 
 I'm Manar, a third-year Computer Systems student at the Faculty of Computer and Information Sciences, Ain Shams University (expected graduation: 2028).
 
-I'm most interested in cybersecurity, networking and low-level systems. I'm especially drawn to malware analysis and reverse engineering, and I'm building the foundations for it step by step.
+I'm most interested in cybersecurity & low-level systems. I'm especially drawn to malware analysis ,reverse engineering and binary exploitation, and I'm building the foundations for it step by step.
 
 ## What I'm working on
 
