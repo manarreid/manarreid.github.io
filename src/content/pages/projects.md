@@ -23,9 +23,9 @@ A team operating systems project. My part was memory management: the kernel heap
 
 ## Contributions: Embedded Notes
 
-I contributed to Abdrahman Ezzat's open-source Embedded Notes repository. I wrote the Modern C++ notes (RAII, smart pointers, resource management) and added examples and corrections to several of the C notes, including pointers, memory management, structs and the preprocessor.
+I contributed to Abdrahman Ezzat's open-source Embedded Notes repository. I wrote the Modern C++ notes (RAII, smart pointers, resource management) and added examples and corrections to several of the C notes, including pointers, memory management, structs and the preprocessor. The rest of the repository is his work.
 
-[Original repository](https://github.com/Abdrrrahman/Embedded-Notes)
+[Repository](https://github.com/manarreid/Embedded-Notes)
 
 ## Quran recitation identifier (in progress)
 
