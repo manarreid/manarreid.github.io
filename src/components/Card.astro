@@ -3,12 +3,14 @@ import type { CollectionEntry } from "astro:content";
 import { getPostUrl } from "@/utils/getPostPaths";
 import { toTransitionName } from "@/utils/toTransitionName";
 import Datetime from "./Datetime.astro";
+import { readingTime } from "@/utils/readingTime";
 
 type Props = {
   variant?: "h2" | "h3";
 } & CollectionEntry<"posts">;
 
-const { variant: Heading = "h2", id, data, filePath } = Astro.props;
+const { variant: Heading = "h2", id, data, filePath, body } = Astro.props;
+const minutes = readingTime(body);
 
 const { title, description, ...props } = data;
 ---
@@ -26,6 +28,9 @@ const { title, description, ...props } = data;
       {title}
     </Heading>
   </a>
-  <Datetime {...props} />
+  <div class="flex flex-wrap items-center gap-x-4">
+    <Datetime {...props} />
+    <span class="text-muted-foreground text-sm">{minutes} min read</span>
+  </div>
   <p>{description}</p>
 </li>
