@@ -9,7 +9,9 @@ import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
 import LinkButton from "@/components/LinkButton.astro";
+import Tag from "@/components/Tag.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getUniqueTags } from "@/utils/getUniqueTags";
 import { useTranslations } from "@/i18n";
 import config from "@/config";
 
@@ -23,6 +25,7 @@ const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
 const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 const homePath = getRelativeLocaleUrl(locale, "");
+const tags = getUniqueTags(posts);
 ---
 
 <Layout>
@@ -115,6 +118,19 @@ const homePath = getRelativeLocaleUrl(locale, "");
           <ul>
             {recentPosts.slice(0, postsConfig.perIndex).map(data => (
               <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      tags.length > 0 && (
+        <section id="explore-tags" class="border-border border-t pt-8 pb-6">
+          <h2 class="text-2xl font-semibold tracking-wide">Explore tags</h2>
+          <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+            {tags.map(({ tag, tagName }) => (
+              <Tag {tag} {tagName} size="sm" />
             ))}
           </ul>
         </section>
