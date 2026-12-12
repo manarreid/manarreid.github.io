@@ -21,11 +21,11 @@ A team operating systems project. My part was memory management: the kernel heap
 
 [Repository](https://github.com/manarreid/4babek)
 
-## Embedded and C notes
+## Contributions: Embedded Notes
 
-Study notes on C for embedded systems, kept in a shared repository. I wrote the C notes: syntax, bit manipulation, memory management, the compilation process, pointers, strings and dynamic memory.
+I contributed to Abdrahman Ezzat's open-source Embedded Notes repository while studying C and C++: I wrote the Modern C++ notes (RAII, smart pointers, resource management) and added examples and corrections to several of the C notes, including pointers, memory management, structs and the preprocessor.
 
-[Repository](https://github.com/manarreid/Embedded-Notes)
+[Original repository](https://github.com/Abdrrrahman/Embedded-Notes)
 
 ## Quran recitation identifier (in progress)
 
