@@ -10,11 +10,14 @@ Source of <https://manarreid.github.io>. Built with [Astro](https://astro.build/
 
 Posts with `draft: true` are not published. Arabic paragraphs go inside `<div dir="rtl" lang="ar">` (keep the blank lines around the text).
 
+See `WRITING-GUIDE.md` for what to write, the tag list and the rules for write-ups. For room and CTF write-ups, copy `src/content/posts/_TEMPLATE-writeup.md` instead.
+
 ## Editing pages
 
 - Home intro: `src/pages/index.astro`
 - About: `src/content/pages/about.md`
 - Projects: `src/content/pages/projects.md`
+- Contact: `src/content/pages/contact.md`
 - Site title, links and settings: `astro-paper.config.ts`
 
 ## Running locally (optional)
