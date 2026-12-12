@@ -9,9 +9,7 @@ I'm most interested in cybersecurity, networking and low-level systems. I'm espe
 
 ## What I'm working on
 
-- Studying x86-64 assembly and debugging with GDB (OpenSecurityTraining2).
-- Building and securing networks in Cisco Packet Tracer.
-- Writing low-level C: I wrote the kernel and user heap parts of a team operating systems project.
+//coming soon
 
 ## Why this blog
 
