@@ -28,8 +28,7 @@ export default defineAstroPaperConfig({
   },
   socials: [
     { name: "github",   url: "https://github.com/manarreid" },
-  { name: "linkedin", url: "https://www.linkedin.com/in/manarr-eid/" },
-  { name: "x",        url: "https://x.com/manarrxeid" },
+    { name: "linkedin", url: "https://www.linkedin.com/in/manarr-eid/" },
   ],
   shareLinks: [
     { name: "whatsapp", url: "https://wa.me/?text=" },
