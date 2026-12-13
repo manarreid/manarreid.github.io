@@ -2,7 +2,7 @@
 author: Manar Eid
 pubDatetime: 2026-07-02T20:00:00Z
 title: "Crack The Hash: Level 2 — what nine hashes taught me about wordlists"
-draft: false
+draft: true
 tags:
   - writeup
   - ctf
@@ -10,7 +10,7 @@ tags:
 description: "Nine hashes, nine different sources, one lesson: cracking a hash is really a wordlist problem."
 ---
 
-> Challenge: Crack The Hash, Level 2 (TryHackMe)
+> Challenge: Crack The Hash, Level 2 (Root-Me)
 > This post explains the method and the tools. The line that shows each cracked password is blacked out in the screenshots — work it out yourself if you're doing the room.
 
 ## What this room is about
@@ -86,13 +86,15 @@ The challenge description was styled as a short social-media exchange between a 
 
 ![the in-challenge social post giving the name and mutation as a clue](/images/posts/crack-the-hash-level-2/ch4-clue-post.png)
 
-I built a small wordlist by hand from everything named in the exchange — the full name, first/last name separately, and the other clue words:
+I built a small wordlist by hand from everything named in the exchange: `David Guettapan` and `David` and `Guettapan` on their own (the full name and its two parts, since case mutation could land on either), `DavidGuettapan` with no space (people often drop the space when it's used as a password), and the two other names mentioned in the clue, `Hacker` and `Eminem` — plus `h4ck`, in case the account name itself had already been leetspeak-mutated in-story. Seven words total, saved as `tas4.txt`:
 
 ![a short hand-built wordlist of name variants and clue words](/images/posts/crack-the-hash-level-2/ch4-wordlist-candidates.png)
 
 ```bash
 john hash.txt --format=Raw-SHA1 --wordlist=/home/manareid/tas4.txt --rules=All --fork=7
 ```
+
+`--fork=7` splits the cracking work across 7 CPU cores instead of one. With only seven base words this run finishes almost instantly either way, but it's a habit worth having: `--rules=All` multiplies every base word into many mutated candidates, and on a bigger wordlist that multiplication is exactly where multiple cores actually save real time.
 
 ![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch4-crack-REDACTED.png)
 
@@ -125,14 +127,14 @@ Rather than patch an old scraper, I switched to `lyricsgenius`, which uses Geniu
 python3 -m lyricsgenius artist "Adele" --max-songs 400 --format txt --save
 ```
 
-Then clean the output (strip blank lines) before feeding it to John:
+`lyricsgenius` saves one line per line break in the song, which means almost every real lyric line is followed by a blank line in the text file. Left in, each of those blank lines becomes its own "word" in the wordlist — thousands of empty candidates that can never match anything and just waste time, so I stripped them before using the file:
 
 ```bash
 cat "saved_artist_lyrics_adele_124_songs.txt" | grep -v '^$' > lyrics_clean.txt
 wc -l lyrics_clean.txt
 ```
 
-A plain wordlist run found nothing — the plaintext is the lyric line *reversed*, so I needed John's reverse rule, which only exists inside `--rules=All` (a specific rule-set name I tried first, `--rules=5`, doesn't exist on this machine):
+A plain wordlist run found nothing. I first guessed the mutation might be named like a numbered John rule set and tried `--rules=5` — that's not a real option here, John rejected it outright ("No '5' mode rules found"). The actual mutation is a straight character-by-character reversal of the line, and that specific transformation only lives inside John's big general-purpose rule set, `--rules=All`, so that's what actually found it:
 
 ```bash
 john hash.txt --format=Raw-MD5 --wordlist=lyrics_clean.txt --rules=All
@@ -154,6 +156,8 @@ ttpassgen --dictlist '1,2' --rule '$0$1' phone
 head phone
 ```
 
+The first command's rule, `[?d]{7:7:*}`, reads as "every string of length 7 to 7 (so exactly 7), where each character is drawn from the digit class (`?d`)" — in other words, every possible 7-digit number from `0000000` to `9999999`, which is exactly the shape of the local part of the number. That alone isn't the full number yet, so the second command stitches the country code onto the front of each of those: `--dictlist '1,2'` loads two small reference lists (the country-code candidates and the 7-digit list just generated), and the rule `$0$1` means "take entry 0, then append entry 1 right after it" — prefix, then digits, concatenated with nothing in between, which is how the full number is actually written.
+
 ![generating the combined prefix+digits wordlist](/images/posts/crack-the-hash-level-2/ch6-phone-gen.png)
 
 ```bash
@@ -171,6 +175,8 @@ john hash.txt --format=Raw-MD5 --wordlist=phone
 ```bash
 john hash.txt --format=Raw-SHA3 --wordlist=/usr/share/wordlists/passwords/rockyou.txt
 ```
+
+One thing that confused me for a second here: the challenge calls the algorithm "SHA3-512", but the flag I actually pass John is `--format=Raw-SHA3` with no "512" anywhere in it. Those aren't two different things — `Raw-SHA3` is just John's internal name for the format, while "SHA3-512" is the specific variant name (SHA-3 producing a 512-bit digest, as opposed to SHA3-256 or SHA3-384). John doesn't need the variant spelled out in the command because it can tell which one it's dealing with just from the hash itself — the length and structure of the hash string are different for each digest size, so it auto-detects the right variant and runs it correctly without me having to specify it.
 
 ![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch7-rockyou-sha3-crack-REDACTED.png)
 
@@ -205,6 +211,8 @@ john hash.txt --wordlist=/usr/share/wordlists/passwords/rockyou.txt
 John auto-detects the format from the hash string here (`sha512crypt, crypt(3) $6$`), and reports a cost/iteration count — the hash was designed to be computationally expensive per guess:
 
 ![cracked, password line hidden, cost/iteration count visible](/images/posts/crack-the-hash-level-2/ch9-sha512crypt-crack-REDACTED.png)
+
+That cost/iteration count is the whole reason this challenge takes noticeably longer than challenge 7, even though both are cracked from the exact same rockyou wordlist. `sha512crypt` doesn't just hash the password once — it runs the hash function thousands of times in a loop (the iteration count, also called the work factor), so every single guess John tries costs thousands of times more computation than one Raw-SHA3 guess did. It also embeds a random **salt** into each hash, unique per password, so the same plaintext never produces the same hash twice. That salt is specifically what makes a precomputed table of hash→password pairs (a rainbow table) useless here — an attacker can't look up the answer from a table built in advance, because the table would have to be rebuilt from scratch for every possible salt value. Between the two, salting and the iteration count are exactly what a real system should do differently from challenge 7's bare, unsalted, single-pass hash.
 
 **Lesson:** the speed difference between this and challenge 7 (a few seconds vs. instant) is the entire point of using a slow hash for real password storage — it's the same wordlist, the same attacker, just a deliberately expensive algorithm.
 
