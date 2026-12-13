@@ -2,7 +2,7 @@
 author: Manar Eid
 pubDatetime: 2026-07-02T20:00:00Z
 title: "Crack The Hash: Level 2 — what nine hashes taught me about wordlists"
-draft: true
+draft: false
 tags:
   - writeup
   - ctf
