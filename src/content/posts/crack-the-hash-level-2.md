@@ -2,7 +2,7 @@
 author: Manar Eid
 pubDatetime: 2026-07-02T20:00:00Z
 title: "Crack The Hash: Level 2 — what nine hashes taught me about wordlists"
-draft: true
+draft: false
 tags:
   - writeup
   - ctf
@@ -10,7 +10,7 @@ tags:
 description: "Nine hashes, nine different sources, one lesson: cracking a hash is really a wordlist problem."
 ---
 
-> Challenge: Crack The Hash, Level 2 (Root-Me)
+> Challenge: Crack The Hash, Level 2 (TryHackMe)
 > This post explains the method and the tools. The line that shows each cracked password is blacked out in the screenshots — work it out yourself if you're doing the room.
 
 ## What this room is about
