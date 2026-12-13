@@ -1,83 +1,213 @@
 ---
 author: Manar Eid
 pubDatetime: 2026-07-02T20:00:00Z
-title: "Crack The Hash: Level 2 — what I learned about hash cracking"
-slug: crack-the-hash-level-2
+title: "Crack The Hash: Level 2 — what nine hashes taught me about wordlists"
 draft: true
 tags:
   - writeup
-  - tryhackme
+  - ctf
   - cryptography
-description: "Working through nine different hashes taught me more about wordlist strategy than about any single tool."
+description: "Nine hashes, nine different sources, one lesson: cracking a hash is really a wordlist problem."
 ---
 
-> Room: Crack The Hash, Level 2 (TryHackMe)
-> This post explains the method and the tools, not the answers. No flags or cracked passwords are included.
+> Challenge: Crack The Hash, Level 2 (Root-Me)
+> This post explains the method and the tools. The line that shows each cracked password is blacked out in the screenshots — work it out yourself if you're doing the room.
 
 ## What this room is about
 
-Level 2 gives nine hashes, each generated from a different kind of source: a name, a place, a phone number, song lyrics, a scraped webpage, and a rockyou-style password. Each one also uses a different hash algorithm (MD5, SHA1, SHA3-512, bcrypt-style crypt, blake2) and a different "mutation" (a transformation applied to the base word before hashing, like capitalizing it or appending a number).
+Nine hashes. Each one is built from a different kind of source — a common first name, a Mexican town, my own name, song lyrics, a phone number, a scraped webpage, a rockyou-style leaked password — and hashed with a different algorithm (MD5, SHA1, SHA3-512, blake2, SHA512-crypt). Some also have a "mutation" applied to the plaintext before hashing: a small, rule-based transformation like adding characters at the edges, leetspeak substitution, or flipping case.
 
-The real lesson isn't about any one hash. It's that **cracking a hash is really a wordlist problem**: once you know the hash algorithm, the hard part is generating a wordlist that actually contains the plaintext.
+The algorithm barely matters once you know what it is. The actual work is **building a wordlist that contains the right word, in the right form.** That's the one idea behind every challenge below.
 
-## Tools I used
+## Tools
 
-| Tool | What it's for |
+| Tool | What I used it for |
 |---|---|
-| `hashid` | Guess the hash algorithm from its length/format |
-| `hashcat` | Crack a hash against a wordlist, with optional mutation rules |
-| `mentalist` | Build custom wordlists with rule-based mutations (GUI) |
-| `cupp` | Generate a wordlist from personal info (names, dates) |
-| `pydictor` / `crunch` | Generate wordlists from a pattern, e.g. fixed-length digit strings |
+| `wordlistctl` | Download ready-made wordlists (names, cities) from BlackArch's list |
+| `john` | Crack a hash against a wordlist, with optional mutation rules |
+| `mentalist` | Build a custom mutation chain (e.g. letter → leetspeak substitution) on top of a base wordlist, with a GUI |
+| `ttpassgen` | Generate a wordlist from a pattern — fixed-length digit strings, combined prefixes |
+| `lyricsgenius` | Pull an artist's lyrics via the official Genius API |
 | `cewl` | Scrape a webpage and build a wordlist from the words on it |
-| `lyricsgenius` | Pull song lyrics via the Genius API, for lyric-based wordlists |
 
-## Walkthrough by category
+## Challenge 1 & 2: common first names (MD5, border mutation)
 
-### Name-based hashes (challenges 1–2, 4)
+**Source:** an English male name and an English female name. **Mutation:** border — characters added at the start/end (a digit, a symbol).
 
-For a hash made from a common first name, the base wordlist is a names list (English male/female names), and the "mutation" is a small transformation layer on top — border mutation (adding characters at the start/end), case mutation, and so on. `hashid` confirms the algorithm first; then `hashcat` runs the wordlist with a matching rule file, or a custom rule built in `mentalist` when the built-in rules don't cover the mutation described.
-
-### Place name (challenge 3)
-
-Same idea with a geography wordlist instead of a names list — a list of towns, this time with a different mutation ("freak" mutation, meaning leetspeak-style character substitution), built and tested in `mentalist`.
-
-### Phone number (challenge 6)
-
-This is a pure wordlist-generation problem, not a cracking problem: the hash is of a phone number. The two options were (a) generate every 7-digit combination and prepend the fixed country code to each line, or (b) generate the full number length directly with a pattern tool. I used `pydictor`'s digit-string generation rather than the prepend approach — both work, and the generator is simpler to get right the first time.
-
-### Song lyrics (challenge 5)
-
-This one had a real detour. `lyricpass`, an older tool for building lyric-based wordlists, scrapes genius.com directly — and it no longer works, because Genius changed its page structure. Rather than patch the scraper, I switched to `lyricsgenius`, which uses Genius's official API:
-
-1. Create a free account on genius.com.
-2. Go to `genius.com/api-clients` and register a new API client (the form accepts placeholder info for a personal project).
-3. Copy the client access token.
-4. Use `lyricsgenius` with that token to pull every lyric for the artist named in the challenge.
-5. Clean the output (strip blank lines) before feeding it to `hashcat`:
+I fetched ready-made name wordlists instead of building my own:
 
 ```bash
-cat "saved_artist_lyrics_<artist>.txt" | grep -v '^$' > lyrics_clean.txt
+cd /opt/wordlistctl
+python3 wordlistctl.py fetch malenames
+python3 wordlistctl.py fetch malenames -d   # decompress
 ```
 
-**Lesson:** when a tool depends on scraping a site that changes often, check whether the site has an official API first. It's slower to set up (you need an account and a token) but far more reliable than fighting a scraper that breaks every time the page layout changes.
+![fetching and decompressing male/female name wordlists](/images/posts/crack-the-hash-level-2/ch1-2-names-fetch.png)
+![the resulting wordlist files](/images/posts/crack-the-hash-level-2/ch1-2-names-ls.png)
 
-### Scraped webpage (challenge 8)
+Rather than guess the exact mutation by hand, I let John's built-in rule set handle it — `--rules=All` tries a large library of common mutations (appending digits/symbols, case changes, etc.) against every word in the list, one run per hash:
 
-Similar idea in reverse: here the source word list legitimately comes from a specific webpage's content, so `cewl` is the right tool — point it at the URL named in the challenge and it builds a wordlist from the words it finds there, which then gets fed through a repetition-style mutation.
+```bash
+john hash.txt --format=Raw-MD5 --wordlist=/usr/share/wordlists/misc/top_1000_usa_malenames_english.txt --rules=All
+john hash.txt --format=Raw-MD5 --wordlist=/usr/share/wordlists/misc/top_1000_usa_femalenames_english.txt --rules=All
+```
 
-### Rockyou, no mutation (challenges 7, 9)
+![both hashes cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch1-2-names-crack-REDACTED.png)
 
-The two hardest-looking hashes by algorithm (SHA3-512, and a crypt-style hash) turned out to be the most "ordinary" — a plain rockyou wordlist with no mutation. The algorithm only changes how long the attempt takes, not the method. The crypt-style hash in particular is noticeably slower to crack than MD5/SHA1, because it is a deliberately slow hash — proof, inside the room itself, of why password-storage schemes prefer slow hashing algorithms.
+**Lesson:** when you don't know the exact mutation, a broad rule set is often faster than reasoning it out — let the tool try the common cases before building anything custom.
 
-## What I learned
+## Challenge 3: a Mexican town name (MD5, freak mutation)
 
-- **Identify before you crack.** `hashid` first, every time — guessing the algorithm wrong wastes an entire wordlist run.
-- **The mutation is the real puzzle, not the hash.** Once the base wordlist and the mutation are both right, `hashcat` does the rest.
-- **Prefer an official API over scraping** when one exists — it survives site redesigns that break scrapers.
-- **Slow hashes are slow on purpose.** The difference in cracking time between MD5 and a crypt-style hash is the whole point of using the latter for real password storage.
+**Source:** a town in Mexico. **Mutation:** "freak" — leetspeak-style character substitution (`a → @`, `e → 3`, etc.).
 
-## Further reading
+```bash
+python3 wordlistctl.py search cities
+python3 wordlistctl.py fetch cities -d
+```
 
-- [hashcat wiki: example hashes](https://hashcat.net/wiki/doku.php?id=example_hashes)
-- [lyricsgenius documentation](https://lyricsgenius.readthedocs.io/)
+![searching for and fetching a cities wordlist](/images/posts/crack-the-hash-level-2/ch3-cities-search.png)
+![downloading the cities list](/images/posts/crack-the-hash-level-2/ch3-cities-fetch.png)
+
+This mutation isn't in John's default rule library in a form specific enough to rely on, so I built it explicitly in **Mentalist**: base words from the cities list, then a substitution node mapping each letter to its leetspeak equivalent.
+
+![Mentalist chain: Cities.dic as base words, a full letter-substitution node on top](/images/posts/crack-the-hash-level-2/ch3-mentalist-rule.png)
+
+That generated a ~966,000-word list, which cracked the hash:
+
+![town name cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch3-cities-crack-REDACTED.png)
+
+**Lesson:** a generic rule set covers common mutations; a *named* mutation like "freak" (leetspeak) is specific enough that it's faster to build it explicitly than to hope a generic rule matches it.
+
+## Challenge 4: my own name (SHA1, case mutation)
+
+**Source:** my own name. **Mutation:** case — random upper/lowercase per character.
+
+The challenge description was styled as a short social-media exchange between a "David Guettapan" and a "Hacker" account, where David mentions he loves an Eminem song and the hacker tells him to use case mutation.
+
+![the in-challenge social post giving the name and mutation as a clue](/images/posts/crack-the-hash-level-2/ch4-clue-post.png)
+
+I built a small wordlist by hand from everything named in the exchange — the full name, first/last name separately, and the other clue words:
+
+![a short hand-built wordlist of name variants and clue words](/images/posts/crack-the-hash-level-2/ch4-wordlist-candidates.png)
+
+```bash
+john hash.txt --format=Raw-SHA1 --wordlist=/home/manareid/tas4.txt --rules=All --fork=7
+```
+
+![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch4-crack-REDACTED.png)
+
+**Lesson:** when the challenge itself is the clue (not a generic leaked list), the wordlist is tiny — a handful of words pulled straight from the description, with rules doing the rest.
+
+## Challenge 5: song lyrics (MD5, order mutation)
+
+**Source:** lyrics from a specific artist (Adele). **Mutation:** order — the plaintext is reversed before hashing.
+
+I started with `lyricpass`, an older tool built for exactly this kind of challenge. It scrapes lyrics.com for an artist's full catalogue:
+
+```bash
+sudo python3 lyricpass.py -a "Adele"
+```
+
+![lyricpass finding the artist but failing to pull lyrics for any song](/images/posts/crack-the-hash-level-2/ch5-lyricpass-fail.png)
+
+Every song came back "no lyrics found" — lyrics.com had changed its page structure since the tool was written, which broke its scraper completely. The run finished, but the output files it's supposed to produce never actually got created:
+
+![trying to read the output files lyricpass claimed to save — they don't exist](/images/posts/crack-the-hash-level-2/ch5-lyricpass-nofile.png)
+
+Rather than patch an old scraper, I switched to `lyricsgenius`, which uses Genius's **official API** instead of scraping a page:
+
+1. Create a free account on genius.com.
+2. Go to `genius.com/api-clients` and register a new API client.
+3. Copy the client access token it gives you.
+4. Use `lyricsgenius` with that token to pull every song by the artist.
+
+```bash
+python3 -m lyricsgenius artist "Adele" --max-songs 400 --format txt --save
+```
+
+Then clean the output (strip blank lines) before feeding it to John:
+
+```bash
+cat "saved_artist_lyrics_adele_124_songs.txt" | grep -v '^$' > lyrics_clean.txt
+wc -l lyrics_clean.txt
+```
+
+A plain wordlist run found nothing — the plaintext is the lyric line *reversed*, so I needed John's reverse rule, which only exists inside `--rules=All` (a specific rule-set name I tried first, `--rules=5`, doesn't exist on this machine):
+
+```bash
+john hash.txt --format=Raw-MD5 --wordlist=lyrics_clean.txt --rules=All
+```
+
+![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch5-lyrics-crack-REDACTED.png)
+
+**Lesson:** when a tool depends on scraping a page, check whether the source offers an official API instead — an API outlives a page redesign. And: never leave an access token visible in a screenshot or terminal recording you plan to share; treat it like a password and rotate it if it leaks.
+
+## Challenge 6: a phone number (MD5, no mutation)
+
+**Source:** a phone number. No mutation — the hard part here is entirely about generating the right *shape* of wordlist, not transforming it.
+
+The number is 11 digits: a fixed country code plus a 7-digit local number. `ttpassgen` generates both the digit pattern and the fixed prefix in one combined wordlist:
+
+```bash
+ttpassgen --rule '[?d]{7:7:*}' phone_numbers_only
+ttpassgen --dictlist '1,2' --rule '$0$1' phone
+head phone
+```
+
+![generating the combined prefix+digits wordlist](/images/posts/crack-the-hash-level-2/ch6-phone-gen.png)
+
+```bash
+john hash.txt --format=Raw-MD5 --wordlist=phone
+```
+
+![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch6-phone-crack-REDACTED.png)
+
+**Lesson:** not every challenge needs a cleverer attack — some just need a wordlist generator that can produce ten million candidates in the right format faster than you could ever type them.
+
+## Challenge 7: rockyou (SHA3-512, no mutation)
+
+**Source:** a password from the rockyou leak, no mutation.
+
+```bash
+john hash.txt --format=Raw-SHA3 --wordlist=/usr/share/wordlists/passwords/rockyou.txt
+```
+
+![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch7-rockyou-sha3-crack-REDACTED.png)
+
+**Lesson:** the "scariest looking" hash (512-bit SHA3) was one of the simplest challenges — the algorithm's bit-length says nothing about how hard the plaintext is to find.
+
+## Challenge 8: a scraped webpage (blake2, repetition mutation)
+
+**Source:** text scraped directly from a specific page. **Mutation:** repetition — the plaintext repeats a short word several times.
+
+```bash
+cewl -d 2 -w task8.txt http://<lab-host>/rtfm.re/en/sponsors/index.html
+```
+
+![CeWL scraping the page into a wordlist](/images/posts/crack-the-hash-level-2/ch8-cewl.png)
+
+```bash
+john hash.txt --wordlist=~/task8.txt --rules=All --format=Raw-Blake2
+```
+
+![cracked, password line hidden](/images/posts/crack-the-hash-level-2/ch8-blake2-crack-REDACTED.png)
+
+**Lesson:** when the challenge description points you at a specific URL, that's not flavour text — the wordlist genuinely has to come from that exact page's content.
+
+## Challenge 9: rockyou (SHA512-crypt, no mutation)
+
+**Source:** another rockyou password, this time hashed with a deliberately slow algorithm.
+
+```bash
+john hash.txt --wordlist=/usr/share/wordlists/passwords/rockyou.txt
+```
+
+John auto-detects the format from the hash string here (`sha512crypt, crypt(3) $6$`), and reports a cost/iteration count — the hash was designed to be computationally expensive per guess:
+
+![cracked, password line hidden, cost/iteration count visible](/images/posts/crack-the-hash-level-2/ch9-sha512crypt-crack-REDACTED.png)
+
+**Lesson:** the speed difference between this and challenge 7 (a few seconds vs. instant) is the entire point of using a slow hash for real password storage — it's the same wordlist, the same attacker, just a deliberately expensive algorithm.
+
+## What the room is really testing
+
+None of these nine needed a novel attack. Every one of them came down to the same two questions: **what does the base wordlist need to contain, and what transformation turns it into the plaintext?** Once those two things are right, John (or any cracker) does the rest. The variety in this room is in the wordlist-building step, not in the cracking step — which is exactly where most real-world password attacks live too.
