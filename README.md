@@ -20,11 +20,4 @@ See `WRITING-GUIDE.md` for what to write, the tag list and the rules for write-u
 - Contact: `src/content/pages/contact.md`
 - Site title, links and settings: `astro-paper.config.ts`
 
-## Running locally (optional)
 
-Needs Node.js 22.23.4 or newer and pnpm.
-
-```bash
-pnpm install
-pnpm dev
-```
