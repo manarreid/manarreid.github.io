@@ -27,6 +27,8 @@ I contributed to Abdrahman Ezzat's open-source Embedded Notes repository. I wrot
 
 [Original Repository](https://github.com/Abdrrrahman/Embedded-Notes/tree/main/C-Embedded_C)
 
-## Quran recitation identifier (in progress)
+## Quran recitation identifier
 
-A digital signal processing project that identifies a Quran recitation from a short audio clip, in the same spirit as Shazam. The repository will be public after the semester ends.
+A team digital signal processing project that identifies a Quran recitation from a short audio clip, in the same spirit as Shazam. Built with custom DSP (a Hamming window, a radix-2 FFT, STFT), constellation peak-pairing for fingerprinting, and an in-memory FNV-1a hash index backed by SQLite, with both a GUI and a CLI, and packaged installers for Windows and Linux.My part was recognition: matching a query's fingerprints against the database, timestamp alignment, and identifying the match. I also worked on the GUI with a teammate
+
+[Repository](https://github.com/manarreid/shazam)
