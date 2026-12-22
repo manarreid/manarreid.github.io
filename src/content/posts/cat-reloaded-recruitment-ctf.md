@@ -24,7 +24,7 @@ I listed the archive contents first, without extracting, to see what I was deali
 unrar lb -pk1r1too "What to say.rar" | head -40
 ```
 
-![unrar listing the archive: Challenge.py, Description.txt, and the folder itself](/images/posts/cat-reloaded-recruitment-ctf/ch1-list.png)
+![unrar listing the archive: Challenge.py, Description.txt, and the folder itself](/images/posts/cat-reloaded-recruitment-ctf/ch1-extract.png)
 
 Then extracted it into its own folder, so the two files wouldn't land loose in my downloads next to everything else:
 
@@ -32,7 +32,7 @@ Then extracted it into its own folder, so the two files wouldn't land loose in m
 unrar x -pk1r1too "What to say.rar" what/
 ```
 
-![unrar extracting Challenge.py and Description.txt into the what/ folder](/images/posts/cat-reloaded-recruitment-ctf/ch1-extract.png)
+![unrar extracting Challenge.py and Description.txt into the what/ folder](/images/posts/cat-reloaded-recruitment-ctf/ch1-list.png)
 
 and read the description, which gave the flag format and a hint that the Python file was the way in:
 
