@@ -1,15 +1,15 @@
 ---
 author: Manar Eid
-pubDatetime: 2026-12-10T12:00:00Z
+pubDatetime: 2026-12-22T12:00:00Z
 title: "CAT Reloaded recruitment CTF: three write-ups"
-draft: true
+draft: false
 tags:
   - writeup
   - ctf
 description: "Three small challenges from a recruitment CTF — a hidden Base64 decoder, a zip bomb of nested archives, and a file disguised by its extension."
 ---
 
-> This was a one-time recruitment CTF (CAT Reloaded, Cyber Security circle). Flags are included because the round is closed and this is published after the application period ended — publish only once that's actually true for you.
+> This was a one-time recruitment CTF (CAT Reloaded, Cyber Security circle). Flags are included because the round is closed and this is published after the application period ended
 
 All three challenges came as password-protected `.rar` archives.
 
