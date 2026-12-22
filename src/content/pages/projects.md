@@ -32,3 +32,10 @@ I contributed to Abdrahman Ezzat's open-source Embedded Notes repository. I wrot
 A team digital signal processing project that identifies a Quran recitation from a short audio clip, in the same spirit as Shazam. Built with custom DSP (a Hamming window, a radix-2 FFT, STFT), constellation peak-pairing for fingerprinting, and an in-memory FNV-1a hash index backed by SQLite, with both a GUI and a CLI, and packaged installers for Windows and Linux.My part was recognition: matching a query's fingerprints against the database, timestamp alignment, and identifying the match. I also worked on the GUI with a teammate
 
 [Repository](https://github.com/manarreid/shazam)
+
+## Malware Analysis Lab
+
+An isolated environment for learning malware analysis and reverse engineering (FLARE-VM + REMnux on VirtualBox), together with my lab write-ups: what I analyzed, how I did it, and what I got wrong. A work in progress, updated as I go through Practical Malware Analysis and other labs.
+Stack: VirtualBox, FLARE-VM, REMnux, INetSim, Ghidra, capa, YARA
+Status: **In progress**
+[Repository](https://github.com/manarreid/malware-analysis-lab)
