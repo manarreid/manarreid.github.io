@@ -37,5 +37,7 @@ A team digital signal processing project that identifies a Quran recitation from
 
 An isolated environment for learning malware analysis and reverse engineering (FLARE-VM + REMnux on VirtualBox), together with my lab write-ups: what I analyzed, how I did it, and what I got wrong. A work in progress, updated as I go through Practical Malware Analysis and other labs.
 Stack: VirtualBox, FLARE-VM, REMnux, INetSim, Ghidra, capa, YARA
+
 Status: **In progress**
+
 [Repository](https://github.com/manarreid/malware-analysis-lab)
